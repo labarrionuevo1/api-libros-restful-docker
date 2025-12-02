@@ -1,31 +1,22 @@
-# API Libros RESTful – Spring Boot + Docker
+# API Libros RESTful – Spring Boot + Docker (Versión Final)
 
-Este proyecto implementa una API RESTful para la gestión de libros, desarrollada utilizando Spring Boot, estructurada bajo buenas prácticas de arquitectura (controladores, servicios y repositorios), y completamente preparada para ejecutarse mediante Docker sin necesidad de docker-compose.  
-Incluye además una colección de Postman lista para pruebas funcionales.
+Este proyecto implementa una API RESTful para la gestión de libros utilizando Java 17 y Spring Boot.
+La solución está completamente contenerizada con Docker (sin docker-compose), conectada a un contenedor MySQL y lista para pruebas funcionales mediante Postman.
 
-## 1. Tecnologías utilizadas
+La imagen final ha sido publicada en Docker Hub y el código fuente se encuentra versionado en GitHub.
 
-- Java 17 (o versión especificada en tu entorno)  
-- Spring Boot  
-- Maven  
-- Docker  
-- JUnit (pruebas unitarias)  
-- Postman (pruebas de API)
+## 1. Tecnologías Utilizadas
+- Java 17
+- Spring Boot
+- Maven
+- MySQL 8 en Docker
+- Docker Engine
+- Postman
+- Git + GitHub
 
-## 2. Requisitos previos
-
-Asegúrese de contar con lo siguiente instalado en su equipo:
-
-- JDK 17 o superior  
-- Maven 3.8+  
-- Docker Engine  
-- Cualquier cliente REST (Postman recomendado)
-
-## 3. Estructura general del proyecto
-
+## 2. Estructura del Proyecto
 ```
 ├── Dockerfile
-├── HELP.md
 ├── README.md
 ├── pom.xml
 ├── postman/
@@ -41,91 +32,146 @@ Asegúrese de contar con lo siguiente instalado en su equipo:
     └── test/
 ```
 
-## 4. Ejecución local (sin Docker)
-
-### 4.1. Compilación y empaquetado
-
-```bash
-mvn clean package
+## 3. Ejecución Local (sin Docker)
+### Compilar y empaquetar
+```
+mvn clean
+mvn package
 ```
 
-### 4.2. Ejecución del servicio
-
-```bash
+### Ejecutar localmente
+```
 mvn spring-boot:run
 ```
 
-La API quedará disponible en:
-
+API disponible en:
 ```
 http://localhost:8080
 ```
 
-## 5. Ejecución con Docker
-
-### 5.1. Construir la imagen
-
-```bash
-docker build -t api-libros-restful:1.0 .
+## 4. Despliegue Docker (Configuración REAL del proyecto)
+### 4.1. Compilar el JAR
+```
+mvn clean
+mvn package
 ```
 
-### 5.2. Ejecutar el contenedor
-
-```bash
-docker run -d --name api-libros -p 8080:8080 api-libros-restful:1.0
+### 4.2. Construir la imagen Docker final
+```
+docker build -t api-libros:2.0 .
 ```
 
-### 5.3. Verificar el estado del contenedor
-
-```bash
-docker ps
+### 4.3. Ejecutar el contenedor de la API conectado a MySQL
+```
+docker run -d --name api-libros   --network sisdb-net   -p 8001:8001   -e SPRING_DATASOURCE_URL=jdbc:mysql://mysql-sisdb2025:3306/sisdb2025   -e SPRING_DATASOURCE_USERNAME=AppRoot   -e SPRING_DATASOURCE_PASSWORD=abcd   api-libros:2.0
 ```
 
-## 6. Endpoints principales
+### 4.4. Ver logs
+```
+docker logs -f api-libros
+```
 
-- GET /api/libros  
-- GET /api/libros/{id}  
-- POST /api/libros  
-- PUT /api/libros/{id}  
-- DELETE /api/libros/{id}
+## 5. Publicación en Docker Hub
+### Iniciar sesión
+```
+docker login
+```
 
-## 7. Colección de Postman
+### Etiquetar imagen
+```
+docker image tag api-libros:2.0 leninb21/api-libros:2.0
+```
 
-La carpeta `postman/` incluye:
+### Subir a Docker Hub
+```
+docker push leninb21/api-libros:2.0
+```
 
-- Libros API.postman_collection.json
+## 6. Endpoints REST Principales
+| Método | Endpoint | Descripción |
+|--------|----------|-------------|
+| GET | /api/libros | Listar todos los libros |
+| GET | /api/libros/{id} | Obtener libro por ID |
+| POST | /api/libros | Crear libro |
+| PUT | /api/v1/libros/{id} | Actualizar libro |
+| DELETE | /api/v1/libros/{id} | Eliminar libro |
 
-Para utilizarla:
+## 7. Colección Postman
+Archivo incluido:
+```
+postman/Libros API.postman_collection.json
+```
+URL usada en contenedor:
+```
+http://localhost:8001/api/libros
+```
 
-1. Abrir Postman.  
-2. Seleccionar Import.  
-3. Cargar el archivo .json.
+## 8. Configuración Docker (Resumen)
+| Elemento | Valor |
+|----------|-------|
+| Imagen API | api-libros:2.0 |
+| Imagen Docker Hub | leninb21/api-libros:2.0 |
+| Contenedor API | api-libros |
+| Puerto API | 8001 → 8001 |
+| Red Docker | sisdb-net |
+| Contenedor MySQL | mysql-sisdb2025 |
+| Base de datos | sisdb2025 |
+| Usuario | AppRoot |
+| Password | abcd |
 
-## 8. Pruebas unitarias
+## 9. Versionamiento con Git y GitHub
+### Inicializar repositorio
+```
+git init
+```
 
-Para ejecutar las pruebas:
+### Ver estatus
+```
+git status
+```
 
-```bash
+### Crear .gitignore
+```
+notepad .gitignore
+```
+
+### Crear README.md
+```
+notepad README.md
+```
+
+### Conectar a GitHub
+```
+git remote add origin https://github.com/labarrionuevo1/api-libros-restful-docker.git
+git branch -M main
+git add .
+```
+
+### Commit inicial
+```
+git commit -m "Initial commit: API Libros RESTful + Docker + estructura base"
+```
+
+### Subir a GitHub
+```
+git push -u origin main
+```
+
+## 10. Pruebas Unitarias
+```
 mvn test
 ```
 
-## 9. Buenas prácticas incorporadas
+## 11. Futuras Mejoras
+- Swagger / OpenAPI
+- JWT Authentication
+- CI/CD
+- Validaciones avanzadas
+- Manejo integral de excepciones
 
-- Separación por capas  
-- Uso de modelos de dominio  
-- Preparado para BD  
-- Dockerfile optimizado  
-- .gitignore configurado  
-- Colección Postman versionada
-
-## 10. Futuras mejoras sugeridas
-
-- Base de datos con docker-compose  
-- Swagger  
-- Manejo global de excepciones  
-- Autenticación JWT  
-- CI/CD con GitHub Actions
-
-## 11. Licencia
-
+## 12. Licencia
 Uso académico y profesional libre.
+
+Autor: Lenin Barrionuevo  
+Repositorio GitHub: https://github.com/labarrionuevo1/api-libros-restful-docker  
+Docker Hub: https://hub.docker.com/r/leninb21/api-libros
